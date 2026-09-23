@@ -162,7 +162,7 @@ projects/
     ├── chromedriver.exe
     ├── data.py
     ├── main.py
-    └── ...
+
 
 Esto permitió establecer correctamente la comunicación entre:
 
