@@ -1,6 +1,6 @@
 # Urban Routes — Automatización de pruebas
 
-## Breve descripción
+##  descripción del proyecto 
 
 El proyecto de automatización de pruebas UI fue desarrollado con Python y Selenium WebDriver para validar el flujo principal de solicitud de un taxi en Urban Routes. Las pruebas comprueban de forma independiente diferentes funcionalidades de la aplicación, como la selección de tarifa, confirmación telefónica, método de pago, opciones adicionales del viaje y solicitud final del taxi. de acuerdo con los requisitos establecidos para el proyecto.
 
