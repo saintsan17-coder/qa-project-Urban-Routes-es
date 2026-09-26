@@ -25,20 +25,17 @@ def retrieve_phone_code(driver) -> str:
                 log["message"]
                 for log in driver.get_log('performance')
                 if log.get("message")
-                and 'api/v1/number?number' in log.get("message")
-            ]
+                and 'api/v1/number?number' in log.get("message")]
 
             for log in reversed(logs):
                 message_data = json.loads(log)["message"]
 
                 body = driver.execute_cdp_cmd(
                     'Network.getResponseBody',
-                    {'requestId': message_data["params"]["requestId"]}
-                )
+                    {'requestId': message_data["params"]["requestId"]})
 
                 code = ''.join(
-                    [x for x in body['body'] if x.isdigit()]
-                )
+                    [x for x in body['body'] if x.isdigit()])
 
         except WebDriverException:
             time.sleep(1)
@@ -48,8 +45,7 @@ def retrieve_phone_code(driver) -> str:
             raise Exception(
                 "No se encontró el código de confirmación del teléfono.\n"
                 "Utiliza 'retrieve_phone_code' solo después de haber solicitado "
-                "el código de confirmación del teléfono."
-            )
+                "el código de confirmación del teléfono.")
 
         return code
 
@@ -62,24 +58,26 @@ class UrbanRoutesPage:
     # PRIMER botón "Pedir un taxi"
     request_taxi_button = (
         By.XPATH,
-        "//button[contains(., 'Pedir un taxi')]"
-    )
+        "//button[contains(., 'Pedir un taxi')]")
 
     # SEGUNDO botón "Pedir un taxi"
     request_taxi_final_button = (
         By.CSS_SELECTOR,
-        "button.smart-button"
-    )
+        "button.smart-button")
 
     comfort_tariff = (
         By.XPATH,
         "//div[contains(@class, 'tcard-title') and normalize-space()='Comfort']"
     )
 
+    comfort_card = (
+        By.XPATH,
+        "//div[contains(@class, 'tcard')][.//div[contains(@class, 'tcard-title') and normalize-space()='Comfort']]"
+    )
+
     telephone_button = (
         By.XPATH,
-        "//div[contains(@class, 'np-button')]"
-    )
+        "//div[contains(@class, 'np-button')]")
 
     telephone_number = (By.ID, "phone")
 
@@ -90,18 +88,20 @@ class UrbanRoutesPage:
 
     sms_code = (
         By.CSS_SELECTOR,
-        "div.section.active input#code.input"
-    )
+        "div.section.active input#code.input")
 
     confirm_sms_button = (
         By.XPATH,
-        "//button[@type='submit' and normalize-space()='Confirmar']"
+        "//button[@type='submit' and normalize-space()='Confirmar']")
+
+    sms_modal_close = (
+        By.XPATH,
+        "//div[contains(@class, 'section')][.//div[contains(@class, 'head') and normalize-space()='Introduce el código del SMS']]//button[contains(@class, 'close-button')]"
     )
 
     payment_method = (
         By.XPATH,
-        "//div[contains(@class, 'pp-button') and .//div[normalize-space()='Método de pago']]"
-    )
+        "//div[contains(@class, 'pp-button') and .//div[normalize-space()='Método de pago']]")
 
     add_card_option = (
         By.XPATH,
@@ -110,8 +110,7 @@ class UrbanRoutesPage:
 
     card_number = (
         By.CSS_SELECTOR,
-        "div.section.active.unusual input#number"
-    )
+        "div.section.active.unusual input#number")
 
     card_code = (
         By.CSS_SELECTOR,
@@ -121,7 +120,11 @@ class UrbanRoutesPage:
     # Botón "Agregar" de la tarjeta
     add_card_button = (
         By.XPATH,
-        "//div[contains(@class, 'pp-buttons')]//button[@type='submit' and normalize-space()='Agregar']"
+        "//div[contains(@class, 'pp-buttons')]//button[@type='submit' and normalize-space()='Agregar']")
+
+    card_selected = (
+        By.CSS_SELECTOR,
+        "input[name='card-1']:checked"
     )
 
     # Botón (X) para cerrar el modal "Método de pago"
@@ -131,6 +134,11 @@ class UrbanRoutesPage:
     )
 
     comment = (By.ID, "comment")
+
+    message_error = (
+        By.XPATH,
+        "//div[contains(@class, 'error') and normalize-space()='Longitud máxima 24']"
+    )
 
     blanket = (
         By.XPATH,
@@ -142,11 +150,15 @@ class UrbanRoutesPage:
         "//div[@class='r-counter-label' and normalize-space()='Helado']/following-sibling::div[@class='r-counter']//div[contains(@class, 'counter-plus')]"
     )
 
+    ice_cream_value = (
+        By.XPATH,
+        "//div[@class='r-counter-label' and normalize-space()='Helado']/following-sibling::div[@class='r-counter']//div[@class='counter-value']"
+    )
+
     # Elemento dinámico del modal de búsqueda/conductor
     driver_info = (
         By.CSS_SELECTOR,
-        "div.order-header-title"
-    )
+        "div.order-header-title")
 
     def __init__(self, driver):
         self.driver = driver
@@ -154,16 +166,12 @@ class UrbanRoutesPage:
     def set_from(self, from_address):
         WebDriverWait(self.driver, 10).until(
             expected_conditions.visibility_of_element_located(
-                self.from_field
-            )
-        ).send_keys(from_address)
+                self.from_field)).send_keys(from_address)
 
     def set_to(self, to_address):
         WebDriverWait(self.driver, 10).until(
             expected_conditions.visibility_of_element_located(
-                self.to_field
-            )
-        ).send_keys(to_address)
+                self.to_field)).send_keys(to_address)
 
     def set_route(self, from_address, to_address):
         self.set_from(from_address)
@@ -171,102 +179,77 @@ class UrbanRoutesPage:
 
     def get_from(self):
         return self.driver.find_element(
-            *self.from_field
-        ).get_property('value')
+            *self.from_field).get_property('value')
 
     def get_to(self):
         return self.driver.find_element(
-            *self.to_field
-        ).get_property('value')
+            *self.to_field).get_property('value')
 
     def click_next(self):
         WebDriverWait(self.driver, 10).until(
             expected_conditions.element_to_be_clickable(
-                self.next_button
-            )
-        ).click()
+                self.next_button)).click()
 
     def set_sms_code(self, code):
         WebDriverWait(self.driver, 10).until(
             expected_conditions.visibility_of_element_located(
-                self.sms_code
-            )
-        ).send_keys(code)
+                self.sms_code)).send_keys(code)
 
     def confirm_sms_code(self):
         WebDriverWait(self.driver, 10).until(
             expected_conditions.element_to_be_clickable(
-                self.confirm_sms_button
-            )
-        ).click()
+                self.confirm_sms_button)).click()
 
     # PRIMER "Pedir un taxi"
     def request_taxi(self):
         WebDriverWait(self.driver, 10).until(
             expected_conditions.element_to_be_clickable(
-                self.request_taxi_button
-            )
-        ).click()
+                self.request_taxi_button)).click()
 
     # SEGUNDO "Pedir un taxi"
     def request_taxi_final(self):
         WebDriverWait(self.driver, 10).until(
             expected_conditions.element_to_be_clickable(
-                self.request_taxi_final_button
-            )
-        ).click()
+                self.request_taxi_final_button)).click()
 
     def select_comfort(self):
         comfort = WebDriverWait(self.driver, 10).until(
             expected_conditions.element_to_be_clickable(
-                self.comfort_tariff
-            )
-        )
+                self.comfort_tariff))
 
         comfort.click()
 
     def set_phone(self, telephone_number):
         WebDriverWait(self.driver, 10).until(
             expected_conditions.element_to_be_clickable(
-                self.telephone_button
-            )
+                self.telephone_button)
         ).click()
 
         phone = WebDriverWait(self.driver, 10).until(
             expected_conditions.visibility_of_element_located(
-                self.telephone_number
-            )
-        )
+                self.telephone_number))
 
         phone.send_keys(telephone_number)
 
     def click_payment_method(self):
         WebDriverWait(self.driver, 10).until(
             expected_conditions.element_to_be_clickable(
-                self.payment_method
-            )
-        ).click()
+                self.payment_method)).click()
 
     def click_add_card(self):
         WebDriverWait(self.driver, 10).until(
             expected_conditions.element_to_be_clickable(
-                self.add_card_option
-            )
-        ).click()
+                self.add_card_option)).click()
 
     def set_card_number(self, card_number):
         WebDriverWait(self.driver, 10).until(
             expected_conditions.visibility_of_element_located(
-                self.card_number
-            )
-        ).send_keys(card_number)
+                self.card_number)).send_keys(card_number)
 
     def set_card_code(self, card_code):
         field = WebDriverWait(self.driver, 10).until(
             expected_conditions.visibility_of_element_located(
-                self.card_code
-            )
-        )
+                self.card_code))
 
         field.send_keys(card_code)
 
@@ -276,51 +259,37 @@ class UrbanRoutesPage:
     def click_add_card_button(self):
         WebDriverWait(self.driver, 10).until(
             expected_conditions.element_to_be_clickable(
-                self.add_card_button
-            )
-        ).click()
+                self.add_card_button)).click()
 
     def close_payment_method(self):
         close_button = WebDriverWait(self.driver, 10).until(
             expected_conditions.element_to_be_clickable(
-                self.payment_method_close_button
-            )
-        )
+                self.payment_method_close_button))
 
         close_button.click()
 
         # Confirmar que el modal de pago desapareció
         WebDriverWait(self.driver, 10).until(
             expected_conditions.invisibility_of_element_located(
-                self.payment_method_close_button
-            )
-        )
+                self.payment_method_close_button))
 
     def set_comment(self, comment):
         WebDriverWait(self.driver, 10).until(
             expected_conditions.visibility_of_element_located(
-                self.comment
-            )
-        ).send_keys(comment)
+                self.comment)).send_keys(comment)
 
     def select_blanket(self):
         blanket = WebDriverWait(self.driver, 10).until(
             expected_conditions.presence_of_element_located(
-                self.blanket
-            )
-        )
+                self.blanket))
 
         self.driver.execute_script(
-            "arguments[0].click();",
-            blanket
-        )
+            "arguments[0].click();", blanket)
 
     def add_ice_cream(self):
         plus_button = WebDriverWait(self.driver, 10).until(
             expected_conditions.element_to_be_clickable(
-                self.ice_cream_plus
-            )
-        )
+                self.ice_cream_plus))
 
         # El contador empieza en 0
         # Hacemos 2 clics para solicitar 2 helados
@@ -331,144 +300,372 @@ class UrbanRoutesPage:
         WebDriverWait(self.driver, 60).until(
             expected_conditions.text_to_be_present_in_element(
                 self.driver_info,
-                "El conductor llegará"
-            )
-        )
+                "El conductor llegará"))
 
 
 class TestUrbanRoutes:
-
     driver = None
+    routes_page = None
 
     @classmethod
     def setup_class(cls):
         # no modificar
         options = webdriver.ChromeOptions()
-
         options.set_capability(
             "goog:loggingPrefs",
-            {"performance": "ALL"}
-        )
+            {"performance": "ALL"})
 
-        service = Service(
-            executable_path="chromedriver.exe"
-        )
+        service = Service(executable_path="chromedriver.exe")
 
         cls.driver = webdriver.Chrome(
             service=service,
-            options=options
-        )
+            options=options)
 
-    def test_set_route(self):
+        cls.routes_page = UrbanRoutesPage(cls.driver)
 
+    # =====================================================================
+    # PREPARACIÓN DE CADA PRUEBA
+
+    def setup_method(self):
         self.driver.get(data.urban_routes_url)
+        self.routes_page = UrbanRoutesPage(self.driver)
 
-        routes_page = UrbanRoutesPage(self.driver)
+    # =====================================================================
+    # PEDIR UN TAXI
 
+    def test_set_pedir(self):
         address_from = data.address_from
         address_to = data.address_to
 
-        routes_page.set_route(
+        self.routes_page.set_route(
             address_from,
             address_to)
 
-        assert routes_page.get_from() == address_from
-        assert routes_page.get_to() == address_to
+        assert self.routes_page.get_from() == address_from
+        assert self.routes_page.get_to() == address_to
 
-        # ==========================================
-        # PRIMER PEDIR UN TAXI
-        # ==========================================
+        self.routes_page.request_taxi()
+    # =====================================================================
+    # TARIFA COMFORT
 
-        routes_page.request_taxi()
+    def test_set_comfort(self):
+        address_from = data.address_from
+        address_to = data.address_to
 
-        # ==========================================
-        # TARIFA COMFORT
-        # ==========================================
+        self.routes_page.set_route(
+            address_from,
+            address_to)
 
-        routes_page.select_comfort()
+        self.routes_page.request_taxi()
+        self.routes_page.select_comfort()
 
-        # ==========================================
-        # NÚMERO DE TELÉFONO
-        # ==========================================
+        assert "active" in self.driver.find_element(
+            *self.routes_page.comfort_card).get_attribute("class")
 
-        routes_page.set_phone(
-            data.phone_number)
+    # =====================================================================
+    # NÚMERO DE TELÉFONO + CONFIRMACIÓN SMS
 
-        # ==========================================
-        # SIGUIENTE
-        # ==========================================
+    def test_set_phone(self):
+        address_from = data.address_from
+        address_to = data.address_to
 
-        routes_page.click_next()
+        self.routes_page.set_route(
+            address_from,
+            address_to)
+
+        self.routes_page.request_taxi()
+        self.routes_page.select_comfort()
+
+        # Número de teléfono
+        self.routes_page.set_phone(data.phone_number)
+
+        # Siguiente
+        self.routes_page.click_next()
 
         # Esperar código SMS
         WebDriverWait(self.driver, 10).until(
             expected_conditions.visibility_of_element_located(
-                routes_page.sms_code))
+                self.routes_page.sms_code))
 
         # Obtener código de confirmación
-        phone_code = retrieve_phone_code(
-            self.driver)
+        phone_code = retrieve_phone_code(self.driver)
 
         # Introducir código SMS
-        routes_page.set_sms_code(
-            phone_code)
+        self.routes_page.set_sms_code(phone_code)
 
         # Confirmar código SMS
-        routes_page.confirm_sms_code()
+        self.routes_page.confirm_sms_code()
 
-        # ==========================================
-        # MÉTODO DE PAGO
-        # ==========================================
+        assert WebDriverWait(self.driver, 10).until(
+            expected_conditions.invisibility_of_element_located(
+                self.routes_page.sms_modal_close))
 
-        routes_page.click_payment_method()
+    # =====================================================================
+    # MÉTODO DE PAGO
 
-        # Agregar tarjeta
-        routes_page.click_add_card()
+    def test_set_pago(self):
+        address_from = data.address_from
+        address_to = data.address_to
 
-        # Número de tarjeta
-        routes_page.set_card_number(
-            data.card_number)
+        self.routes_page.set_route(address_from,address_to)
+        self.routes_page.request_taxi()
+        self.routes_page.select_comfort()
+        self.routes_page.set_phone(data.phone_number)
+        self.routes_page.click_next()
+
+        WebDriverWait(self.driver, 10).until(
+            expected_conditions.visibility_of_element_located(
+                self.routes_page.sms_code))
+
+        phone_code = retrieve_phone_code(self.driver)
+        self.routes_page.set_sms_code(phone_code)
+        self.routes_page.confirm_sms_code()
+        self.routes_page.click_payment_method()
+        self.routes_page.click_add_card()
+        self.routes_page.set_card_number(data.card_number)
 
         # Código/CVV
-        routes_page.set_card_code(
-            data.card_code)
+        self.routes_page.set_card_code(data.card_code)
 
         # Agregar tarjeta
-        routes_page.click_add_card_button()
+        self.routes_page.click_add_card_button()
+
+        assert WebDriverWait(self.driver, 10).until(
+            expected_conditions.element_located_selection_state_to_be(
+                self.routes_page.card_selected,
+                True))
 
         # Cerrar modal "Método de pago" con X
-        routes_page.close_payment_method()
+        self.routes_page.close_payment_method()
 
-        # ==========================================
-        # MENSAJE PARA EL CONDUCTOR
-        # ==========================================
+    # =====================================================================
+    # MENSAJE PARA EL CONDUCTOR
 
-        routes_page.set_comment(
-            data.message_for_driver)
+    def test_set_mensaje(self):
+        address_from = data.address_from
+        address_to = data.address_to
 
-        # ==========================================
-        # MANTA Y PAÑUELOS
-        # ==========================================
+        self.routes_page.set_route(
+            address_from,
+            address_to)
 
-        routes_page.select_blanket()
+        self.routes_page.request_taxi()
+        self.routes_page.select_comfort()
+        self.routes_page.set_phone(data.phone_number)
+        self.routes_page.click_next()
 
-        # ==========================================
-        # 2 HELADOS
-        # ==========================================
+        WebDriverWait(self.driver, 10).until(
+            expected_conditions.visibility_of_element_located(
+                self.routes_page.sms_code))
 
-        routes_page.add_ice_cream()
+        phone_code = retrieve_phone_code(self.driver)
+        self.routes_page.set_sms_code(phone_code)
+        self.routes_page.confirm_sms_code()
 
-        # ==========================================
-        # SEGUNDO / FINAL PEDIR UN TAXI
-        # ==========================================
+        self.routes_page.click_payment_method()
+        self.routes_page.click_add_card()
+        self.routes_page.set_card_number(data.card_number)
 
-        routes_page.request_taxi_final()
+        # Código/CVV
+        self.routes_page.set_card_code(data.card_code)
 
-        # ==========================================
-        # ESPERAR INFORMACIÓN DEL CONDUCTOR
-        # ==========================================
+        # Agregar tarjeta
+        self.routes_page.click_add_card_button()
 
-        routes_page.wait_driver_info()
+        # Cerrar modal "Método de pago" con X
+        self.routes_page.close_payment_method()
+
+        self.routes_page.set_comment(data.message_for_driver)
+
+        message_error = WebDriverWait(self.driver, 10).until(
+            expected_conditions.visibility_of_element_located(
+                self.routes_page.message_error))
+
+        assert message_error.text == "Longitud máxima 24"
+        print(f"Mensaje de validación: {message_error.text}")
+
+    # =====================================================================
+    # MANTA Y PAÑUELOS
+
+    def test_set_blanket(self):
+        address_from = data.address_from
+        address_to = data.address_to
+
+        self.routes_page.set_route(
+            address_from,
+            address_to)
+
+        self.routes_page.request_taxi()
+        self.routes_page.select_comfort()
+        self.routes_page.set_phone(data.phone_number)
+        self.routes_page.click_next()
+
+        WebDriverWait(self.driver, 10).until(
+            expected_conditions.visibility_of_element_located(
+                self.routes_page.sms_code))
+
+        phone_code = retrieve_phone_code(self.driver)
+        self.routes_page.set_sms_code(phone_code)
+        self.routes_page.confirm_sms_code()
+
+        self.routes_page.click_payment_method()
+        self.routes_page.click_add_card()
+        self.routes_page.set_card_number(data.card_number)
+
+        # Código/CVV
+        self.routes_page.set_card_code(data.card_code)
+
+        # Agregar tarjeta
+        self.routes_page.click_add_card_button()
+
+        # Cerrar modal "Método de pago" con X
+        self.routes_page.close_payment_method()
+
+        self.routes_page.set_comment(data.message_for_driver)
+
+        self.routes_page.select_blanket()
+
+        assert self.driver.find_element(
+            *self.routes_page.blanket).is_selected()
+
+    # =====================================================================
+    # 2 HELADOS
+
+    def test_set_ice_cream(self):
+        address_from = data.address_from
+        address_to = data.address_to
+
+        self.routes_page.set_route(
+            address_from,
+            address_to)
+
+        self.routes_page.request_taxi()
+        self.routes_page.select_comfort()
+        self.routes_page.set_phone(data.phone_number)
+        self.routes_page.click_next()
+
+        WebDriverWait(self.driver, 10).until(
+            expected_conditions.visibility_of_element_located(
+                self.routes_page.sms_code))
+
+        phone_code = retrieve_phone_code(self.driver)
+        self.routes_page.set_sms_code(phone_code)
+        self.routes_page.confirm_sms_code()
+
+        self.routes_page.click_payment_method()
+        self.routes_page.click_add_card()
+        self.routes_page.set_card_number(data.card_number)
+
+        # Código/CVV
+        self.routes_page.set_card_code(data.card_code)
+
+        # Agregar tarjeta
+        self.routes_page.click_add_card_button()
+
+        # Cerrar modal "Método de pago" con X
+        self.routes_page.close_payment_method()
+
+        self.routes_page.set_comment(data.message_for_driver)
+        self.routes_page.select_blanket()
+
+        self.routes_page.add_ice_cream()
+
+        assert self.driver.find_element(
+            *self.routes_page.ice_cream_value
+        ).text == "2"
+
+    # =====================================================================
+    # SEGUNDO / FINAL PEDIR UN TAXI
+
+    def test_set_taxi_final(self):
+        address_from = data.address_from
+        address_to = data.address_to
+
+        self.routes_page.set_route(
+            address_from,
+            address_to)
+
+        self.routes_page.request_taxi()
+        self.routes_page.select_comfort()
+        self.routes_page.set_phone(data.phone_number)
+        self.routes_page.click_next()
+
+        WebDriverWait(self.driver, 10).until(
+            expected_conditions.visibility_of_element_located(
+                self.routes_page.sms_code))
+
+        phone_code = retrieve_phone_code(self.driver)
+        self.routes_page.set_sms_code(phone_code)
+        self.routes_page.confirm_sms_code()
+
+        self.routes_page.click_payment_method()
+        self.routes_page.click_add_card()
+        self.routes_page.set_card_number(data.card_number)
+
+        # Código/CVV
+        self.routes_page.set_card_code(data.card_code)
+
+        # Agregar tarjeta
+        self.routes_page.click_add_card_button()
+
+        # Cerrar modal "Método de pago" con X
+        self.routes_page.close_payment_method()
+
+        self.routes_page.set_comment(data.message_for_driver)
+        self.routes_page.select_blanket()
+        self.routes_page.add_ice_cream()
+
+        self.routes_page.request_taxi_final()
+
+    # =====================================================================
+    # ESPERAR INFORMACIÓN DEL CONDUCTOR
+
+    def test_set_info(self):
+        address_from = data.address_from
+        address_to = data.address_to
+
+        self.routes_page.set_route(
+            address_from,
+            address_to)
+
+        self.routes_page.request_taxi()
+        self.routes_page.select_comfort()
+        self.routes_page.set_phone(data.phone_number)
+        self.routes_page.click_next()
+
+        WebDriverWait(self.driver, 10).until(
+            expected_conditions.visibility_of_element_located(
+                self.routes_page.sms_code))
+
+        phone_code = retrieve_phone_code(self.driver)
+        self.routes_page.set_sms_code(phone_code)
+        self.routes_page.confirm_sms_code()
+
+        self.routes_page.click_payment_method()
+        self.routes_page.click_add_card()
+        self.routes_page.set_card_number(data.card_number)
+
+        # Código/CVV
+        self.routes_page.set_card_code(data.card_code)
+
+        # Agregar tarjeta
+        self.routes_page.click_add_card_button()
+
+        # Cerrar modal "Método de pago" con X
+        self.routes_page.close_payment_method()
+
+        self.routes_page.set_comment(data.message_for_driver)
+        self.routes_page.select_blanket()
+        self.routes_page.add_ice_cream()
+        self.routes_page.request_taxi_final()
+
+        self.routes_page.wait_driver_info()
+
+        assert "El conductor llegará" in self.driver.find_element(
+            *self.routes_page.driver_info).text
+
+    # =====================================================================
+    # CERRAR NAVEGADOR
 
     @classmethod
     def teardown_class(cls):
